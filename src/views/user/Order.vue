@@ -38,10 +38,11 @@ const formatDate = (dateStr) => {
 
 // 获取订单列表
 const getOrderList = async () => {
+    // page、size、selectedStatus是当前组件ref变量，响应式地管理筛选和分页参数
     const params = {
-        page: page.value,
-        size: size.value,
-        status: selectedStatus.value
+        page: page.value,          // 当前页码
+        size: size.value,          // 每页数量
+        status: selectedStatus.value // 当前筛选的订单状态
     };
     console.log('筛选参数：', params); 
     try {

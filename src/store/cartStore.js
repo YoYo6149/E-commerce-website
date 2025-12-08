@@ -6,21 +6,22 @@ import {
   updateCartCountAPI,
   deleteCartAPI,
 } from "@/api/cart";
-import { ElMessage, ElMessageBox, ElLoading } from "element-plus"; // 🔥 补充导入 ElLoading
+import { ElMessage, ElMessageBox, ElLoading } from "element-plus"; 
 import router from "@/router";
 
 export const useCartStore = defineStore("cart", {
+  // 这个 state 定义了购物车模块的状态，cartList 用于存储购物车商品数组
   state: () => ({
     cartList: [],
   }),
+  // getters用于定义基于state计算得出的属性
   getters: {
     calculateTotalPrice: (state) => {
       return state.cartList
         .filter((item) => item.checked)
+        // reduce 的作用是对选中商品进行累加计算总价
         .reduce((sum, item) => {
-          const price = Number(item.price) || 0;
-          const count = Number(item.count) || 0;
-          return sum + price * count;
+          return sum + (Number(item.price) || 0) * (Number(item.count) || 0);
         }, 0);
     },
     // 计算选中商品数量
@@ -62,6 +63,7 @@ export const useCartStore = defineStore("cart", {
     // 添加商品到购物车
     async addCart(goods) {
       if (!this.checkAuth()) return;
+      // 解构，把goods对象里的属性分别取出来赋给变量
       const { id, name, price, image, count = 1, stock = 0 } = goods;
       // 校验库存
       if (count > stock) {
@@ -71,8 +73,10 @@ export const useCartStore = defineStore("cart", {
       try {
         const res = await addCartAPI({ goodsId: id, count });
         if (res.code === 200) {
+          // 查找购物车中是否已存在该商品
           const existItem = this.cartList.find((item) => item.goodsId === id);
           if (existItem) {
+            // 使用 Math.min 方法确保商品数量不会超过库存上限
             const newCount = Math.min(existItem.count + count, stock);
             existItem.count = newCount;
             ElMessage.success(`购物车商品数量更新为 ${newCount} 件`);
@@ -178,11 +182,13 @@ export const useCartStore = defineStore("cart", {
     },
   },
 
+  // 作用：用于持久化购物车（cartList）数据到本地存储(localStorage)，防止页面刷新或关闭后数据丢失。
   persist: {
     key: "ec-cart",
     storage: localStorage,
     paths: ["cartList"],
     serializer: {
+      // 序列化方法：只存储cartList的必要字段，转换为JSON字符串
       serialize: (state) =>
         JSON.stringify({
           cartList: state.cartList.map((item) => ({
@@ -195,6 +201,7 @@ export const useCartStore = defineStore("cart", {
             stock: item.stock,
           })),
         }),
+      // 反序列化方法：从本地存储还原cartList
       deserialize: (value) => JSON.parse(value),
     },
   },

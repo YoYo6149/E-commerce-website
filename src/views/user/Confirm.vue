@@ -123,14 +123,12 @@ const submitOrder = async () => {
                         </template>
                     </el-table-column>
                     <el-table-column label="单价" width="120">
-                        <!-- 🔥 修正1：添加数值兜底，避免 toFixed 报错 -->
                         <template v-slot="{ row }">¥{{ (Number(row.price) || 0).toFixed(2) }}</template>
                     </el-table-column>
                     <el-table-column label="数量" width="120">
                         <template v-slot="{ row }">{{ row.count }}</template>
                     </el-table-column>
                     <el-table-column label="小计" width="120">
-                        <!-- 🔥 修正2：添加数值兜底，避免 NaN -->
                         <template v-slot="{ row }">¥{{ ((Number(row.price) || 0) * (Number(row.count) || 0)).toFixed(2)
                         }}</template>
                     </el-table-column>

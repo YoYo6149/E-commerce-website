@@ -2,6 +2,8 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import * as echarts from 'echarts';
 import { useAdminStore } from '@/store/adminStore';
+import { valid } from 'mockjs';
+import { ElMessage } from 'element-plus';
 
 const adminStore = useAdminStore();
 const statsData = ref({ goodsCount: 0, orderCount: 0, userCount: 0, todayRevenue: 0 });
@@ -14,12 +16,18 @@ const getAdminStats = async () => {
 };
 
 const initOrderTrendChart = () => {
+    // 获取元素DOM元素
     const chartDom = document.getElementById('orderTrendChart');
+    // 初始化EChars实例
     orderChart = echarts.init(chartDom);
-
+    // 通过option对象配置图标所有属性
     const option = {
+        // 提示框 坐标轴触发
         tooltip: { trigger: 'axis' },
-        legend: { data: ['订单数量', '订单金额'] },
+        // 图例
+        legend: { 
+            data: ['订单数量', '订单金额'] 
+        },
         xAxis: {
             type: 'category',
             data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
@@ -28,11 +36,13 @@ const initOrderTrendChart = () => {
             { type: 'value', name: '订单数量' },
             { type: 'value', name: '金额（元）' }
         ],
+        //系列数据
         series: [
             {
                 name: '订单数量',
                 type: 'bar',
                 data: [120, 200, 150, 80, 70, 110, 130],
+                // 指定当前系列（柱状图）对应左侧第0个y轴的配置项
                 yAxisIndex: 0
             },
             {
@@ -44,7 +54,7 @@ const initOrderTrendChart = () => {
             }
         ]
     };
-
+    // 渲染显示
     orderChart.setOption(option);
 };
 
@@ -61,6 +71,7 @@ onUnmounted(() => {
     if (orderChart) orderChart.dispose();
     window.removeEventListener('resize', handleResize);
 });
+
 </script>
 
 <template>

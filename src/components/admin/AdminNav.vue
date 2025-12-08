@@ -1,3 +1,21 @@
+<script setup>
+import { useUserStore } from '@/store/userStore';
+import { useRoute, useRouter } from 'vue-router';
+import { HomeFilled, GoodsFilled, UserFilled, List } from '@element-plus/icons-vue';
+
+const userStore = useUserStore();
+const route = useRoute();
+const router = useRouter();
+const userInfo = userStore.userInfo;
+
+const isActive = (path) => route.path === path ? 'active' : '';
+
+const handleLogout = () => {
+    userStore.logout();
+    router.push('/login');
+};
+</script>
+
 <template>
     <div class="admin-nav">
         <div class="logo">电商管理后台</div>
@@ -35,24 +53,6 @@
         </div>
     </div>
 </template>
-
-<script setup>
-import { useUserStore } from '@/store/userStore';
-import { useRoute, useRouter } from 'vue-router';
-import { HomeFilled, GoodsFilled, UserFilled, List } from '@element-plus/icons-vue';
-
-const userStore = useUserStore();
-const route = useRoute();
-const router = useRouter();
-const userInfo = userStore.userInfo;
-
-const isActive = (path) => route.path === path ? 'active' : '';
-
-const handleLogout = () => {
-    userStore.logout();
-    router.push('/login');
-};
-</script>
 
 <style scoped>
 .admin-nav {

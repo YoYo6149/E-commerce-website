@@ -15,7 +15,7 @@ const showViewer = ref(false);
 const getGoodsDetail = async () => {
     try {
         const res = await getGoodsDetailAPI(goodsId);
-        goods.value = res.data || {}; 
+        goods.value = res.data || {};
     } catch (error) {
         ElMessage.error('商品详情加载失败');
         goods.value = {};
@@ -50,11 +50,12 @@ onMounted(getGoodsDetail);
                     @close="showViewer = false"></el-image-viewer>
                 <div class="thumb-list">
                     <div class="thumb-item" v-for="(img, idx) in goods.images" :key="idx" @click="currentImage = img">
-                        <img v-lazy="img" :alt="goods.name" class="thumb-img">
+                        <img v-lazy="{ src: img, ratio: '1/1' }" :alt="goods.name" class="thumb-img">
                     </div>
                 </div>
                 <div class="main-img">
-                    <img v-lazy="currentImage" :alt="goods.name" class="main-img-src" @click="showViewer = true">
+                    <img v-lazy="{ src: currentImage, ratio: '1/1' }" :alt="goods.name" class="main-img-src"
+                        @click="showViewer = true">
                 </div>
             </div>
             <div class="goods-info">

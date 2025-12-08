@@ -1,37 +1,36 @@
-import { defineStore } from "pinia";
+import { defineStore } from "pinia"; // 导入组合式核心API：ref/computed
 import { useUserStore } from "./userStore";
+import { ref, computed} from "vue"
 import {
   getCartListAPI,
   addCartAPI,
   updateCartCountAPI,
   deleteCartAPI,
 } from "@/api/cart";
-import { ElMessage, ElMessageBox, ElLoading } from "element-plus"; 
+import { ElMessage, ElMessageBox, ElLoading } from "element-plus";
 import router from "@/router";
 
-export const useCartStore = defineStore("cart", {
-  // 这个 state 定义了购物车模块的状态，cartList 用于存储购物车商品数组
-  state: () => ({
-    cartList: [],
-  }),
-  // getters用于定义基于state计算得出的属性
-  getters: {
-    calculateTotalPrice: (state) => {
-      return state.cartList
+export const useCartStore = defineStore(
+  "cart",
+  () => {
+    const cartList = ref([]); // 购物车商品列表
+
+    // 计算选中商品总价
+    const calculateTotalPrice = computed(() => {
+      return cartList.value
         .filter((item) => item.checked)
-        // reduce 的作用是对选中商品进行累加计算总价
         .reduce((sum, item) => {
           return sum + (Number(item.price) || 0) * (Number(item.count) || 0);
         }, 0);
-    },
+    });
+
     // 计算选中商品数量
-    calculateCheckedCount: (state) => {
-      return state.cartList.filter((item) => item.checked).length;
-    },
-  },
-  actions: {
-    // 权限校验
-    checkAuth() {
+    const calculateCheckedCount = computed(() => {
+      return cartList.value.filter((item) => item.checked).length;
+    });
+
+    // 权限校验（无需this，直接调用其他Store）
+    const checkAuth = () => {
       const userStore = useUserStore();
       if (!userStore.token) {
         ElMessage.warning("请先登录再操作购物车");
@@ -39,31 +38,30 @@ export const useCartStore = defineStore("cart", {
         return false;
       }
       return true;
-    },
+    };
 
     // 加载购物车
-    async getCartList() {
-      if (!this.checkAuth()) return;
+    const getCartList = async () => {
+      if (!checkAuth()) return;
       const loading = ElLoading.service({ text: "加载购物车中..." });
       try {
         const res = await getCartListAPI();
-        this.cartList = res.data || [];
+        cartList.value = res.data || []; // 组合式需用.value操作状态
       } catch (error) {
         ElMessage.warning("加载购物车失败，使用本地缓存数据");
         console.error(error);
         const localCart = localStorage.getItem("ec-cart");
         if (localCart) {
-          this.cartList = JSON.parse(localCart).cartList || [];
+          cartList.value = JSON.parse(localCart).cartList || [];
         }
       } finally {
         loading.close();
       }
-    },
+    };
 
     // 添加商品到购物车
-    async addCart(goods) {
-      if (!this.checkAuth()) return;
-      // 解构，把goods对象里的属性分别取出来赋给变量
+    const addCart = async (goods) => {
+      if (!checkAuth()) return;
       const { id, name, price, image, count = 1, stock = 0 } = goods;
       // 校验库存
       if (count > stock) {
@@ -73,15 +71,15 @@ export const useCartStore = defineStore("cart", {
       try {
         const res = await addCartAPI({ goodsId: id, count });
         if (res.code === 200) {
-          // 查找购物车中是否已存在该商品
-          const existItem = this.cartList.find((item) => item.goodsId === id);
+          // 查找商品是否已存在
+          const existItem = cartList.value.find((item) => item.goodsId === id);
           if (existItem) {
-            // 使用 Math.min 方法确保商品数量不会超过库存上限
             const newCount = Math.min(existItem.count + count, stock);
             existItem.count = newCount;
             ElMessage.success(`购物车商品数量更新为 ${newCount} 件`);
           } else {
-            this.cartList.push({
+            // 新增商品到购物车
+            cartList.value.push({
               goodsId: id,
               name,
               price: price || 0,
@@ -97,17 +95,17 @@ export const useCartStore = defineStore("cart", {
         ElMessage.error("添加购物车失败");
         console.error(error);
       }
-    },
+    };
 
     // 更新购物车商品数量
-    async updateCartCount(goodsId, count) {
-      if (!this.checkAuth()) return;
+    const updateCartCount = async (goodsId, count) => {
+      if (!checkAuth()) return;
       // 校验数量合法性
       if (count < 1) {
         ElMessage.warning("商品数量不能小于 1");
         return;
       }
-      const item = this.cartList.find((item) => item.goodsId === goodsId);
+      const item = cartList.value.find((item) => item.goodsId === goodsId);
       if (!item) {
         ElMessage.warning("该商品不在购物车中");
         return;
@@ -126,11 +124,11 @@ export const useCartStore = defineStore("cart", {
         ElMessage.error("购物车更新失败");
         console.error(error);
       }
-    },
+    };
 
     // 删除购物车商品
-    async deleteCart(goodsId) {
-      if (!this.checkAuth()) return;
+    const deleteCart = async (goodsId) => {
+      if (!checkAuth()) return;
       try {
         await ElMessageBox.confirm("确定删除该商品吗？", "提示", {
           confirmButtonText: "确定",
@@ -139,7 +137,8 @@ export const useCartStore = defineStore("cart", {
         });
         const res = await deleteCartAPI(goodsId);
         if (res.code === 200) {
-          this.cartList = this.cartList.filter(
+          // 过滤掉要删除的商品
+          cartList.value = cartList.value.filter(
             (item) => item.goodsId !== goodsId
           );
           ElMessage.success("删除成功");
@@ -150,28 +149,31 @@ export const useCartStore = defineStore("cart", {
           console.error(error);
         }
       }
-    },
+    };
 
-    toggleAllCheck(checked) {
-      this.cartList.forEach((item) => {
+    // 全选/取消全选
+    const toggleAllCheck = (checked) => {
+      cartList.value.forEach((item) => {
         item.checked = checked;
       });
-    },
+    };
 
-    clearCheckedCart() {
-      this.cartList = this.cartList.filter((item) => !item.checked);
+    // 清空选中商品
+    const clearCheckedCart = () => {
+      cartList.value = cartList.value.filter((item) => !item.checked);
       ElMessage.success("已清空选中商品");
-    },
+    };
 
-    async clearCart() {
-      if (!this.checkAuth()) return;
+    // 清空购物车
+    const clearCart = async () => {
+      if (!checkAuth()) return;
       try {
         await ElMessageBox.confirm("确定清空购物车吗？", "提示", {
           confirmButtonText: "确定",
           cancelButtonText: "取消",
           type: "warning",
         });
-        this.cartList = [];
+        cartList.value = [];
         ElMessage.success("购物车已清空");
       } catch (error) {
         if (error !== "cancel") {
@@ -179,30 +181,44 @@ export const useCartStore = defineStore("cart", {
           console.error(error);
         }
       }
-    },
-  },
+    };
 
-  // 作用：用于持久化购物车（cartList）数据到本地存储(localStorage)，防止页面刷新或关闭后数据丢失。
-  persist: {
-    key: "ec-cart",
-    storage: localStorage,
-    paths: ["cartList"],
-    serializer: {
-      // 序列化方法：只存储cartList的必要字段，转换为JSON字符串
-      serialize: (state) =>
-        JSON.stringify({
-          cartList: state.cartList.map((item) => ({
-            goodsId: item.goodsId,
-            name: item.name,
-            price: item.price,
-            image: item.image,
-            count: item.count,
-            checked: item.checked,
-            stock: item.stock,
-          })),
-        }),
-      // 反序列化方法：从本地存储还原cartList
-      deserialize: (value) => JSON.parse(value),
-    },
+    // 4. 返回状态、计算属性、方法（供组件使用）
+    return {
+      cartList,
+      calculateTotalPrice,
+      calculateCheckedCount,
+      checkAuth,
+      getCartList,
+      addCart,
+      updateCartCount,
+      deleteCart,
+      toggleAllCheck,
+      clearCheckedCart,
+      clearCart,
+    };
   },
-});
+  {
+    // 持久化配置（和选项式一致，无需修改）
+    persist: {
+      key: "ec-cart",
+      storage: localStorage,
+      paths: ["cartList"],
+      serializer: {
+        serialize: (state) =>
+          JSON.stringify({
+            cartList: state.cartList.map((item) => ({
+              goodsId: item.goodsId,
+              name: item.name,
+              price: item.price,
+              image: item.image,
+              count: item.count,
+              checked: item.checked,
+              stock: item.stock,
+            })),
+          }),
+        deserialize: (value) => JSON.parse(value),
+      },
+    },
+  }
+);

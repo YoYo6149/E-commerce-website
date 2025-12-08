@@ -51,6 +51,20 @@ const applyLazyLoad = (el, binding) => {
   el.dataset.lazySrc = targetSrc;
   el.src = loadingSrc;
 
+  try {
+    el.setAttribute && el.setAttribute("loading", "lazy");
+    el.decoding = "async";
+  } catch (e) {}
+
+  if (options.ratio) {
+    el.style.aspectRatio = options.ratio;
+  } else if (options.width && options.height) {
+    el.style.aspectRatio = `${options.width}/${options.height}`;
+  }
+
+  if (options.width) el.width = options.width;
+  if (options.height) el.height = options.height;
+
   if (el.__lazyObserver) {
     el.__lazyObserver.unobserve(el);
     el.__lazyObserver.disconnect();

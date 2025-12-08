@@ -44,7 +44,7 @@ const getOrderList = async () => {
         size: size.value,          // 每页数量
         status: selectedStatus.value // 当前筛选的订单状态
     };
-    console.log('筛选参数：', params); 
+    console.log('筛选参数：', params);
     try {
         await orderStore.getOrderList(params);
         orderList.value = orderStore.orderList;
@@ -121,7 +121,7 @@ const initOrderChart = async (status = "") => {
         // 传递筛选参数 status 给统计接口
         await orderStore.getOrderStats({
             type: 'month',
-            status: status === '' ? '' : Number(status) 
+            status: status === '' ? '' : Number(status)
         });
         const { dates, amounts, counts } = orderStore.statsData;
 
@@ -201,7 +201,7 @@ onUnmounted(() => {
             <el-table-column label="商品信息" width="300">
                 <template v-slot="{ row }">
                     <div class="goods-item" v-for="(goods, idx) in row.goodsList" :key="idx">
-                        <img v-lazy="goods.image" :alt="goods.name" class="goods-img">
+                        <img v-lazy="{ src: goods.image, width: 40, height: 40 }" :alt="goods.name" class="goods-img">
                         <div class="goods-name">{{ goods.name }} x {{ goods.count }}</div>
                     </div>
                 </template>

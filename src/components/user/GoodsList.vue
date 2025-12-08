@@ -95,7 +95,8 @@ const getOriginalPrice = (item) => {
     <div v-else class="goods-grid">
         <div v-for="item in goodsList" :key="item.id" class="goods-card">
             <div class="card-image" @click="$router.push(`/goods/${item?.id}`)">
-                <img v-lazy="item?.image || 'https://picsum.photos/300/200/default'" :alt="item?.name || '商品图片'">
+                <img v-lazy="{ src: item?.image || 'https://picsum.photos/300/200/default', ratio: '3/2' }"
+                    :alt="item?.name || '商品图片'">
             </div>
             <div class="card-body">
                 <h3 class="goods-title">{{ item?.name || '未知商品' }}</h3>

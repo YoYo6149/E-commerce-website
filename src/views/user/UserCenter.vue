@@ -97,7 +97,8 @@ onMounted(getUserInfo);
         <div class="user-info-card">
             <el-upload class="avatar-uploader" :action="uploadUrl" :on-success="handleAvatarSuccess"
                 :before-upload="handleBeforeUpload" :file-list="avatarFileList" list-type="picture-card">
-                <img v-if="userInfo?.avatar" v-lazy="userInfo?.avatar || 'https://picsum.photos/100/default'"
+                <img v-if="userInfo?.avatar"
+                    v-lazy="{ src: userInfo?.avatar || 'https://picsum.photos/100/default', width: 150, height: 150 }"
                     class="avatar">
                 <i v-else class="el-icon-plus avatar-uploader-icon"></i>
             </el-upload>

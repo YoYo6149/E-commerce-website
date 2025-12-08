@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted } from 'vue'; 
+import { computed, onMounted } from 'vue';
+import emptyCart from '@/assets/empty-cart.png';
 import { useCartStore } from '@/store/cartStore';
 import { ElMessageBox, ElMessage } from 'element-plus';
 
@@ -42,7 +43,7 @@ const toggleAllCheck = (checked) => {
   <div class="cart-page">
     <h2>我的购物车</h2>
     <div class="empty-tip" v-if="cartList.length === 0">
-      <img src="@/assets/empty-cart.png" alt="空购物车">
+      <img v-lazy="{ src: emptyCart, width: 150, height: 150 }" alt="空购物车">
       <p>购物车是空的，去逛逛吧~</p>
       <el-button type="primary" @click="$router.push('/')">去首页</el-button>
     </div>
@@ -50,7 +51,8 @@ const toggleAllCheck = (checked) => {
       <el-table-column label="商品信息" width="400">
         <template v-slot="{ row }">
           <div class="goods-info">
-            <img v-lazy="row.image" :alt="row.name" class="goods-img" @click="$router.push(`/goods/${row.goodsId}`)">
+            <img v-lazy="{ src: row.image, width: 80, height: 80 }" :alt="row.name" class="goods-img"
+              @click="$router.push(`/goods/${row.goodsId}`)">
             <div class="goods-name">{{ row.name }}</div>
           </div>
         </template>

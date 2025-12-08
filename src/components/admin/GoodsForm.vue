@@ -1,43 +1,3 @@
-<template>
-    <el-form :model="formData" ref="formRef" :rules="rules" label-width="100px" class="goods-form">
-        <el-form-item label="商品名称" prop="name">
-            <el-input v-model="formData.name" placeholder="请输入商品名称"></el-input>
-        </el-form-item>
-
-        <el-form-item label="商品价格" prop="price">
-            <el-input v-model="formData.price" type="number" min="0" step="0.01" placeholder="请输入商品价格（元）"></el-input>
-        </el-form-item>
-
-        <el-form-item label="商品库存" prop="stock">
-            <el-input v-model="formData.stock" type="number" min="0" placeholder="请输入商品库存"></el-input>
-        </el-form-item>
-
-        <el-form-item label="商品图片" prop="image">
-            <el-upload class="upload-demo" :action="uploadUrl" :on-success="handleUploadSuccess"
-                :before-upload="handleBeforeUpload" :file-list="fileList" list-type="picture-card">
-                <i class="el-icon-plus"></i>
-            </el-upload>
-            <el-input v-model="formData.image" placeholder="图片上传后自动填充地址" style="margin-top: 10px;" readonly></el-input>
-        </el-form-item>
-
-        <el-form-item label="商品状态" prop="status">
-            <el-select v-model="formData.status" placeholder="请选择商品状态">
-                <el-option label="上架" value="1"></el-option>
-                <el-option label="下架" value="0"></el-option>
-            </el-select>
-        </el-form-item>
-
-        <el-form-item label="商品描述" prop="description">
-            <div id="editor" style="height: 300px;"></div>
-        </el-form-item>
-
-        <el-form-item>
-            <el-button type="primary" @click="handleSubmit">提交</el-button>
-            <el-button @click="handleCancel">取消</el-button>
-        </el-form-item>
-    </el-form>
-</template>
-
 <script setup>
 import { ref, watch, onMounted, onUnmounted } from 'vue';
 import { ElMessage } from 'element-plus';
@@ -160,6 +120,46 @@ onUnmounted(() => {
     }
 });
 </script>
+
+<template>
+    <el-form :model="formData" ref="formRef" :rules="rules" label-width="100px" class="goods-form">
+        <el-form-item label="商品名称" prop="name">
+            <el-input v-model="formData.name" placeholder="请输入商品名称"></el-input>
+        </el-form-item>
+
+        <el-form-item label="商品价格" prop="price">
+            <el-input v-model="formData.price" type="number" min="0" step="0.01" placeholder="请输入商品价格（元）"></el-input>
+        </el-form-item>
+
+        <el-form-item label="商品库存" prop="stock">
+            <el-input v-model="formData.stock" type="number" min="0" placeholder="请输入商品库存"></el-input>
+        </el-form-item>
+
+        <el-form-item label="商品图片" prop="image">
+            <el-upload class="upload-demo" :action="uploadUrl" :on-success="handleUploadSuccess"
+                :before-upload="handleBeforeUpload" :file-list="fileList" list-type="picture-card">
+                <i class="el-icon-plus"></i>
+            </el-upload>
+            <el-input v-model="formData.image" placeholder="图片上传后自动填充地址" style="margin-top: 10px;" readonly></el-input>
+        </el-form-item>
+
+        <el-form-item label="商品状态" prop="status">
+            <el-select v-model="formData.status" placeholder="请选择商品状态">
+                <el-option label="上架" value="1"></el-option>
+                <el-option label="下架" value="0"></el-option>
+            </el-select>
+        </el-form-item>
+
+        <el-form-item label="商品描述" prop="description">
+            <div id="editor" style="height: 300px;"></div>
+        </el-form-item>
+
+        <el-form-item>
+            <el-button type="primary" @click="handleSubmit">提交</el-button>
+            <el-button @click="handleCancel">取消</el-button>
+        </el-form-item>
+    </el-form>
+</template>
 
 <style scoped>
 .goods-form {

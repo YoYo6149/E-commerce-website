@@ -50,11 +50,11 @@ const submitOrder = async () => {
             goodsList: selectedGoods.value.map(item => ({
                 goodsId: item.goodsId,
                 name: item.name,
-                price: Number(item.price) || 0, 
-                count: Number(item.count) || 1, 
+                price: Number(item.price) || 0,
+                count: Number(item.count) || 1,
                 image: item.image
             })),
-            totalPrice: totalPrice.value || 0, 
+            totalPrice: totalPrice.value || 0,
             addressId: '1',
             payType: 'online'
         };
@@ -62,9 +62,9 @@ const submitOrder = async () => {
         // 调用创建订单接口
         const res = await createOrderAPI(orderData);
         if (res.code === 200) {
-            const orderId = res.data.orderId || `ORD-${Date.now()}`; 
+            const orderId = res.data.orderId || `ORD-${Date.now()}`;
             const totalPriceStr = totalPrice.value.toFixed(2);
-            
+
             await router.push({
                 path: '/order/success',
                 query: {
@@ -117,7 +117,8 @@ const submitOrder = async () => {
                     <el-table-column label="商品信息" width="300">
                         <template v-slot="{ row }">
                             <div class="goods-info">
-                                <img v-lazy="row.image" :alt="row.name" class="goods-img">
+                                <img v-lazy="{ src: row.image, width: 60, height: 60 }" :alt="row.name"
+                                    class="goods-img">
                                 <div class="goods-name">{{ row.name }}</div>
                             </div>
                         </template>
@@ -130,7 +131,7 @@ const submitOrder = async () => {
                     </el-table-column>
                     <el-table-column label="小计" width="120">
                         <template v-slot="{ row }">¥{{ ((Number(row.price) || 0) * (Number(row.count) || 0)).toFixed(2)
-                        }}</template>
+                            }}</template>
                     </el-table-column>
                 </el-table>
             </el-card>

@@ -121,7 +121,7 @@ onMounted(getGoodsList);
       <el-table-column label="ID" prop="id" width="80"></el-table-column>
       <el-table-column label="商品图片" width="120">
         <template v-slot="{ row }">
-          <img v-lazy="row.image" :alt="row.name" class="goods-img">
+          <img v-lazy="{ src: row.image, width: 80, height: 80 }" :alt="row.name" class="goods-img">
         </template>
       </el-table-column>
       <el-table-column label="商品名称" prop="name"></el-table-column>

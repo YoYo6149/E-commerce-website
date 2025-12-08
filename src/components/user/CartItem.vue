@@ -1,7 +1,8 @@
 <template>
     <div class="cart-item">
         <el-checkbox v-model="item.checked"></el-checkbox>
-        <img v-lazy="item.image" :alt="item.name" class="item-img" @click="$router.push(`/goods/${item.goodsId}`)">
+        <img v-lazy="{ src: item.image, width: 80, height: 80 }" :alt="item.name" class="item-img"
+            @click="$router.push(`/goods/${item.goodsId}`)">
         <div class="item-info">
             <div class="item-name">{{ item.name }}</div>
             <div class="item-price">¥{{ item.price.toFixed(2) }}</div>
